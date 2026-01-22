@@ -1,0 +1,63 @@
+:root {
+  --primary: #4f46e5;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #1e293b;
+}
+
+body {
+  margin: 0; background-color: var(--bg);
+  font-family: 'Segoe UI', sans-serif; color: var(--text);
+}
+
+.utility-app { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+
+.app-header { text-align: center; margin-bottom: 40px; }
+.app-header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+.app-header span { filter: drop-shadow(0 0 10px rgba(0,0,0,0.1)); }
+
+.mood-picker button {
+  font-size: 1.5rem; background: none; border: 2px solid transparent;
+  cursor: pointer; margin: 0 5px; transition: 0.3s; padding: 10px; border-radius: 50%;
+}
+.mood-picker button.active { border-color: var(--primary); background: #eef2ff; }
+
+.dashboard-grid {
+  display: grid; grid-template-columns: 2fr 1fr; gap: 20px;
+}
+
+.card {
+  background: var(--card); padding: 25px; border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
+
+/* Tasks */
+.input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+.input-group input { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 10px; outline: none; }
+.input-group button { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; }
+
+.task-list { list-style: none; padding: 0; }
+.task-list li {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px; border-bottom: 1px solid #eee; transition: 0.3s;
+}
+.task-list li.completed { opacity: 0.5; text-decoration: line-through; }
+.task-list li span { cursor: pointer; flex: 1; }
+
+/* Water Tracker */
+.water-progress {
+  width: 120px; height: 180px; border: 3px solid var(--primary);
+  margin: 20px auto; border-radius: 10px 10px 20px 20px; position: relative; overflow: hidden;
+}
+.wave {
+  position: absolute; bottom: 0; width: 100%; background: #3b82f6;
+  transition: height 0.5s ease-in-out;
+}
+.water-text { position: absolute; width: 100%; text-align: center; top: 45%; font-weight: bold; z-index: 1; }
+
+.water-controls { display: flex; justify-content: center; gap: 15px; }
+.water-controls button { width: 40px; height: 40px; border-radius: 50%; border: none; background: #3b82f6; color: white; font-size: 1.2rem; cursor: pointer; }
+
+@media (max-width: 768px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+}
