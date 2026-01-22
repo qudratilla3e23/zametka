@@ -3,97 +3,105 @@ import { motion, AnimatePresence } from 'framer-motion';
 import './App.css';
 
 const App = () => {
-  // --- JAVASCRIPT: HOLATLAR (STATE) ---
-  const [tasks, setTasks] = useState(JSON.parse(localStorage.getItem('tasks')) || []);
-  const [taskInput, setTaskInput] = useState('');
-  const [waterInterval, setWaterInterval] = useState(Number(localStorage.getItem('water')) || 0);
-  const [mood, setMood] = useState(localStorage.getItem('mood') || '😊');
+  // --- STATES ---
+  const [balance, setBalance] = useState(Number(localStorage.getItem('balance')) || 0);
+  const [transactions, setTransactions] = useState(JSON.parse(localStorage.getItem('tx')) || []);
+  const [pills, setPills] = useState(JSON.parse(localStorage.getItem('pills')) || []);
+  const [inputVal, setInputVal] = useState({ text: '', amount: '', pillName: '', time: '' });
 
-  // --- JAVASCRIPT: MA'LUMOTLARNI SAQLASH ---
+  // --- LOCAL STORAGE SYNC ---
   useEffect(() => {
-    localStorage.setItem('tasks', JSON.stringify(tasks));
-    localStorage.setItem('water', waterInterval);
-    localStorage.setItem('mood', mood);
-  }, [tasks, waterInterval, mood]);
+    localStorage.setItem('balance', balance);
+    localStorage.setItem('tx', JSON.stringify(transactions));
+    localStorage.setItem('pills', JSON.stringify(pills));
+  }, [balance, transactions, pills]);
 
-  // --- JAVASCRIPT: FUNKSIYALAR ---
-  const addTask = () => {
-    if (taskInput.trim()) {
-      setTasks([...tasks, { id: Date.now(), text: taskInput, completed: false }]);
-      setTaskInput('');
+  // --- FINANCE LOGIC ---
+  const addTransaction = (e) => {
+    e.preventDefault();
+    const newTx = { id: Date.now(), text: inputVal.text, amount: +inputVal.amount };
+    setTransactions([newTx, ...transactions]);
+    setBalance(prev => prev + newTx.amount);
+    setInputVal({ ...inputVal, text: '', amount: '' });
+  };
+
+  // --- HEALTH LOGIC ---
+  const addPill = () => {
+    if (inputVal.pillName && inputVal.time) {
+      setPills([...pills, { id: Date.now(), name: inputVal.pillName, time: inputVal.time, taken: false }]);
+      setInputVal({ ...inputVal, pillName: '', time: '' });
     }
   };
 
-  const toggleTask = (id) => {
-    setTasks(tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t));
-  };
-
-  const deleteTask = (id) => {
-    setTasks(tasks.filter(t => t.id !== id));
-  };
-
   return (
-    <div className="utility-app">
-      <header className="app-header">
-        <h1>XAYRLI KUN! <span>{mood}</span></h1>
-        <p>Bugun o'zingizni qanday his qilyapsiz?</p>
-        <div className="mood-picker">
-          {['😊', '😎', '😴', '😟', '🔥'].map(m => (
-            <button key={m} onClick={() => setMood(m)} className={mood === m ? 'active' : ''}>{m}</button>
-          ))}
+    <div className="pro-app">
+      <header className="main-header">
+        <h1>Life<span>Assistant</span></h1>
+        <div className="balance-card">
+          <small>Umumiy Hisob</small>
+          <h2>{balance.toLocaleString()} so'm</h2>
         </div>
       </header>
 
-      <div className="dashboard-grid">
-        {/* 1. VAZIFA BOSHQARUVI */}
-        <section className="card tasks-card">
-          <h3>Kunlik Vazifalar</h3>
-          <div className="input-group">
+      <div className="grid-container">
+        {/* FINANCE SECTION */}
+        <section className="glass-panel">
+          <h3>💰 Moliya Nazorati</h3>
+          <form onSubmit={addTransaction}>
             <input 
-              value={taskInput} 
-              onChange={(e) => setTaskInput(e.target.value)} 
-              onKeyPress={(e) => e.key === 'Enter' && addTask()}
-              placeholder="Yangi vazifa..." 
+              placeholder="Nima uchun? (Masalan: Bozor)" 
+              value={inputVal.text}
+              onChange={e => setInputVal({...inputVal, text: e.target.value})}
+              required
             />
-            <button onClick={addTask}>+</button>
+            <input 
+              type="number" 
+              placeholder="Summa (+ kirim, - chiqim)" 
+              value={inputVal.amount}
+              onChange={e => setInputVal({...inputVal, amount: e.target.value})}
+              required
+            />
+            <button type="submit" className="add-btn">Qo'shish</button>
+          </form>
+
+          <div className="list-scroll">
+            {transactions.map(t => (
+              <div key={t.id} className={`list-item ${t.amount > 0 ? 'plus' : 'minus'}`}>
+                <span>{t.text}</span>
+                <b>{t.amount > 0 ? '+' : ''}{t.amount}</b>
+              </div>
+            ))}
           </div>
-          <ul className="task-list">
-            <AnimatePresence>
-              {tasks.map(task => (
-                <motion.li 
-                  key={task.id} 
-                  initial={{ x: -20, opacity: 0 }} 
-                  animate={{ x: 0, opacity: 1 }}
-                  exit={{ x: 20, opacity: 0 }}
-                  className={task.completed ? 'completed' : ''}
-                >
-                  <span onClick={() => toggleTask(task.id)}>{task.text}</span>
-                  <button onClick={() => deleteTask(task.id)}>🗑️</button>
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </ul>
         </section>
 
-        {/* 2. SUV ICHISH MONITORI */}
-        <section className="card water-card">
-          <h3>Suv Balansi</h3>
-          <div className="water-progress">
-            <div className="wave" style={{ height: `${(waterInterval / 8) * 100}%` }}></div>
-            <span className="water-text">{waterInterval} / 8 stakan</span>
+        {/* HEALTH SECTION */}
+        <section className="glass-panel">
+          <h3>💊 Dori Eslatmasi</h3>
+          <div className="pill-form">
+            <input 
+              placeholder="Dori nomi" 
+              value={inputVal.pillName}
+              onChange={e => setInputVal({...inputVal, pillName: e.target.value})}
+            />
+            <input 
+              type="time" 
+              value={inputVal.time}
+              onChange={e => setInputVal({...inputVal, time: e.target.value})}
+            />
+            <button onClick={addPill} className="pill-btn">Eslatma qo'shish</button>
           </div>
-          <div className="water-controls">
-            <button onClick={() => setWaterInterval(Math.max(0, waterInterval - 1))}>-</button>
-            <button onClick={() => setWaterInterval(Math.min(20, waterInterval + 1))}>+</button>
-          </div>
-          <p className="hint">Kuniga 8 stakan suv ichish tavsiya etiladi.</p>
-        </section>
 
-        {/* 3. FOYDALI MASLAHAT (RANDOM) */}
-        <section className="card tip-card">
-          <h3>Kun Maslahati</h3>
-          <p>"Muvaffaqiyat kichik odatlarning har kuni takrorlanishidan kelib chiqadi."</p>
-          <small>— James Clear</small>
+          <div className="list-scroll">
+            {pills.map(p => (
+              <div key={p.id} className="pill-item">
+                <div>
+                  <strong>{p.name}</strong>
+                  <p>Vaqti: {p.time}</p>
+                </div>
+                <button onClick={() => setPills(pills.filter(x => x.id !== p.id))}>✅</button>
+              </div>
+            ))}
+          </div>
         </section>
       </div>
     </div>
